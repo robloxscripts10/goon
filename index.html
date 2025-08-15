@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Video Player</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+    background: #f0f0f0;
+  }
+  input[type="text"] {
+    width: 80%;
+    padding: 10px;
+    font-size: 16px;
+    margin-right: 10px;
+    border: 2px solid #ccc;
+    border-radius: 5px;
+  }
+  button {
+    background-color: #28a745;
+    border: none;
+    color: white;
+    padding: 12px 25px;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  button:hover {
+    background-color: #218838;
+  }
+  /* simple green pulse animation */
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+    }
+    70% {
+      box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+    }
+  }
+  button:focus {
+    animation: pulse 1.5s infinite;
+    outline: none;
+  }
+  #video-container {
+    margin-top: 30px;
+    max-width: 800px;
+  }
+  iframe, video {
+    width: 100%;
+    max-height: 450px;
+  }
+</style>
+</head>
+<body>
+
+<h2>Video Player</h2>
+
+<input id="video-url" type="text" placeholder="Paste YouTube or video URL here" />
+<button id="play-btn">Play</button>
+
+<div id="video-container"></div>
+
+<script>
+  function getYouTubeEmbedUrl(url) {
+    // Extract YouTube video ID from various formats
+    const regExp = /^.*(youtu\.be\/|youtube\.com\/(watch\?(.*&)?v=|(embed|v)\/))([^#&?]*).*/;
+    const match = url.match(regExp);
+    return (match && match[5].length === 11) ? `https://www.youtube.com/embed/${match[5]}?autoplay=1` : null;
+  }
+
+  document.getElementById('play-btn').addEventListener('click', () => {
+    const url = document.getElementById('video-url').value.trim();
+    const container = document.getElementById('video-container');
+    container.innerHTML = ''; // clear previous video
+
+    if (!url) {
+      alert('Please enter a video URL.');
+      return;
+    }
+
+    // Check if YouTube
+    const ytEmbed = getYouTubeEmbedUrl(url);
+    if (ytEmbed) {
+      // Insert iframe for YouTube
+      const iframe = document.createElement('iframe');
+      iframe.src = ytEmbed;
+      iframe.frameBorder = "0";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      iframe.allowFullscreen = true;
+      container.appendChild(iframe);
+      return;
+    }
+
+    // Otherwise try to play as direct video link
+    // Create a video element with controls and autoplay
+    const video = document.createElement('video');
+    video.src = url;
+    video.controls = true;
+    video.autoplay = true;
+    video.onerror = () => alert('Failed to load video. Please check the URL.');
+    container.appendChild(video);
+  });
+</script>
+
+</body>
+</html>
